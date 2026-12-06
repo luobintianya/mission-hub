@@ -6,7 +6,6 @@
       "env": {
         "MISSION_HUB_URL": "https://mission.tokenduct.com",
         "MISSION_TOKEN": "<YOUR_MISSION_TOKEN>",
-        "MISSION_AGENT_ID": "<YOUR_AGENT_ID>",
         "MISSION_EXECUTOR": "auto",
         "MISSION_NODE_MAX_AGENTS": "2",
         "MISSION_DEFAULT_MODEL": "flash",

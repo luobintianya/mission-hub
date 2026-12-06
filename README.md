@@ -77,6 +77,8 @@ Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
 
 ## 配置示例（`mcp_config.json`）
 
+> `MISSION_AGENT_ID` 可省略，留空时会自动基于本机主机名生成稳定的默认 ID；如需自定义再显式配置。
+
 ```json
 {
   "mcpServers": {
@@ -86,7 +88,6 @@ Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
       "env": {
         "MISSION_HUB_URL": "https://mission.tokenduct.com",
         "MISSION_TOKEN": "<YOUR_MISSION_TOKEN>",
-        "MISSION_AGENT_ID": "<YOUR_AGENT_ID>",
         "MISSION_EXECUTOR": "auto",
         "MISSION_NODE_MAX_AGENTS": "2",
         "MISSION_DEFAULT_MODEL": "flash",
