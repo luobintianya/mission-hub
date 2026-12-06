@@ -92,4 +92,12 @@ out="$(run "http://127.0.0.1:9" MISSION_TOKEN=tok)" && [[ -z "$out" ]] || fail "
 out="$(MISSION_HUB_URL="http://127.0.0.1:$PORT" MISSION_TOKEN=tok CLAUDE_PROJECT_DIR="$WORK" bash "$HOOK")"
 [[ -z "$out" && "$(requests)" == "$before" ]] || fail "directory without remotes must not call the Hub"
 
+# ZCode copies the plugin without the executable bit, so the command in hooks.json must not rely on it.
+cp -R "$PLUGIN_DIR" "$WORK/noexec" && chmod -x "$WORK/noexec/hooks/load-project.sh"
+hook_command="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hooks"]["SessionStart"][0]["hooks"][0]["command"])' "$WORK/noexec/hooks/hooks.json")"
+before="$(requests)"
+out="$(cd "$WORK/repo" && MISSION_HUB_URL="http://127.0.0.1:$PORT" MISSION_TOKEN=tok CLAUDE_PROJECT_DIR="$WORK/repo" \
+  CLAUDE_PLUGIN_ROOT="$WORK/noexec" bash -c "$hook_command" 2>&1 || true)"
+[[ "$out" == "## stub rules" && "$(requests)" == "$((before + 1))" ]] || fail "hooks.json command must run without the executable bit: '$out'"
+
 echo "ok: load-project hook"
