@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "mission-hub": {
+      "command": "./bin/start.sh",
+      "args": ["-mode", "bridge"],
+      "env": {
+        "MISSION_HUB_URL": "https://mission.tokenduct.com",
+        "MISSION_TOKEN": "<YOUR_MISSION_TOKEN>",
+        "MISSION_AGENT_ID": "<YOUR_AGENT_ID>",
+        "MISSION_EXECUTOR": "auto",
+        "MISSION_NODE_MAX_AGENTS": "2",
+        "MISSION_DEFAULT_MODEL": "flash",
+        "MISSION_NODE_CAPABILITIES": "antigravity,claude,codex,zcode,vali,code,shell,mcp",
+        "MISSION_LOG_FILE": "/tmp/mission-agy-node.log"
+      }
+    }
+  }
+}

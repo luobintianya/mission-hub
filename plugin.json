@@ -1,0 +1,14 @@
+{
+  "name": "mission-hub",
+  "displayName": "Mission Hub",
+  "description": "Connects your local AI client (Antigravity, Claude Code, Codex/GPT, ZCode, or custom CLI) to mission.tokenduct.com Mission Hub as both an MCP client and a cluster Node worker to execute dispatched missions, report live progress, record worklogs, and collaborate via blackboard notes.",
+  "logo": "assets/logo.svg",
+  "version": "1.4.0",
+  "homepage": "https://mission.tokenduct.com",
+  "suggestedPrompts": [
+    "/mission status 查看当前 Mission 进度与待办工作项",
+    "/mission start 帮我规划一个新功能并拆解为可执行的工作项 DAG",
+    "/startanalysis 分析当前代码架构并输出技术方案与风险点",
+    "/worklog 整理我今天完成的工作并上报工时"
+  ]
+}
