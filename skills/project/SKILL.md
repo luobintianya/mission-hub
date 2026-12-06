@@ -60,7 +60,7 @@ description: >-
 
 /project create <需求或任务描述>
   在当前绑定项目下拆解并创建任务（create_task），自动整理依赖关系（set_project_deps）。
-  若需创建多阶段 Mission 调度计划，可直接使用 /mission start。
+  等价于 /task create；若需创建多阶段 Mission 调度计划，可使用 /task start --mission。
 
 > 查看、认领、执行或循环持续处理项目下的任务请使用 `/task`（如 `/task list`、`/task claim`、`/task loop`）；
 > 若用户输入 `/project tasks` 或 `/project run`，直接按对应 `/task list` / `/task claim` 流程执行。

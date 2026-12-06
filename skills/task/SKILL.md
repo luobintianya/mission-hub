@@ -1,28 +1,48 @@
 ---
 name: task
 description: >-
-  Unified /task command for listing, inspecting, claiming, executing, and
-  continuously looping through upstream tasks (/task list|status|claim|loop|comment|advance)
-  across both bound Taskboard projects and Mission Hub missions. Triggered via
-  /task in the chat input.
+  Unified /task command centered on Taskboard (with Mission Hub compatibility):
+  list, status, triage, create/start, attach, claim/run, loop, comment, advance,
+  approve/decide, resume, cancel, replay, and local cluster node management.
+  Triggered via /task in the chat input.
 ---
 
-# /task — 统一任务命令（查看、认领、执行与循环处理上游任务）
+# /task — 统一任务命令（Taskboard 为主，兼容 Mission 调度）
 
-通过 `/task` 统一管理与执行当前绑定项目（Taskboard）或 Mission 调度下的任务，支持单次认领执行（`claim`）以及按依赖拓扑持续循环消费上游任务（`loop`）。
+通过 `/task` 统一管理当前绑定项目（Taskboard）下任务的全生命周期——涵盖需求分级、拆解创建、状态看板、认领执行、循环消费上游任务、审批与阻塞恢复、历史回放及本机节点运维；在显式传入 `--mission` 或未绑定项目时自动兼容 Mission Hub 工作项。
 
 ## 支持的子命令
 
 ```text
+# 查看与进度看板
 /task [list] [status|关键词]
   查看当前绑定项目下的任务列表与依赖波次（list_tasks + get_deps）；
   若未绑定项目则列出活跃 Mission 与待执行工作项（mission_list）。
 
 /task status [T-xxx|task-id|mission-id]
-  不带参数时：汇总当前项目/Mission 的执行进度看板——展示已执行完成多少个、失败/就绪/阻塞各多少个、
-  当前正在执行的任务内容（编号、标题、阶段、进度百分比与最新说明）以及最近完成列表；
+  不带参数时：汇总当前项目（或活跃 Mission）的执行进度看板——展示已执行完成多少个、失败/就绪/阻塞各多少个、
+  当前正在执行的任务内容（编号、标题、阶段、进度百分比与最新说明）、最近完成列表及待拍板/阻塞项；
   带参数时：查看指定任务的完整 Spec、前置依赖、当前阶段、门禁与阻塞原因（get_task / mission_get）。
 
+/task replay <T-xxx|task-id|mission-id>
+  查看指定任务或 Mission 的关键事件、阶段流转、评论/黑板笔记与结果时间线（get_task / mission_get）。
+
+# 需求评估、创建与接入
+/task triage <需求>
+  对用户需求进行复杂度分级，给出明确建议：
+  - direct（直接动手改，无需建任务）
+  - assisted（先 /project analysis 调研确认方案）
+  - task（适合拆解为多阶段依赖 DAG，建议执行 /task create 落盘到当前项目）
+
+/task create <需求或任务描述>
+/task start [--plan <file>] [--mission] <目标>
+  默认在当前绑定项目下拆解并创建 Taskboard 任务（create_task）并建立依赖 DAG（set_project_deps）；
+  若显式提供 --mission 或 --plan <file>（或当前未绑定项目），则读取计划文件或拆解为 Mission 写入 Mission Hub（mission_create）。
+
+/task attach <T-xxx|task-id|mission-id>
+  读取指定任务/Mission 的完整 Spec、前置依赖结果、评论或黑板笔记，准备在本会话中继续协作或认领执行。
+
+# 执行与持续循环
 /task claim [T-xxx|task-id] [--role <role>] [--mission <id>]
 /task run [T-xxx|task-id]
   认领并执行单个指定任务，或自动领取下一个前置依赖已全部通过的就绪（ready）任务。
@@ -36,6 +56,29 @@ description: >-
 
 /task advance <T-xxx|task-id>
   在门禁全部通过后，手动推进任务到下一个流水线阶段（advance_stage）。
+
+# 审批、决策与生命周期控制
+/task approve <T-xxx|task-id|mission-id>
+  批准待审批项：项目任务模式下在确认门禁后推进阶段（report_gate / advance_stage）；
+  Mission 模式下调用 mission_decide（action="approve"）批准待审批的计划或阶段。
+
+/task decide <id> <decision-id> <action> [json|text]
+  处理待拍板决策（mission_decide：approve / replan / revise_plan / retry_with / resume / answer / proceed / cancel）；
+  项目任务模式下可将决策结论通过 add_comment / update_spec 沉淀并按需推进或重派。
+
+/task resume <T-xxx|task-id|mission-id>
+  恢复处于阻塞状态的任务/Mission：项目任务模式下检查阻塞原因并重新派发或继续认领；
+  Mission 模式下调用 mission_decide（action="resume"）。
+
+/task cancel <T-xxx|task-id|mission-id> [reason]
+  取消指定任务/Mission：项目任务模式下记录取消原因并关闭/流转状态；
+  Mission 模式下调用 mission_cancel。
+
+# 本机集群节点运维
+/task node status|start|stop
+  检查或管理本机集群节点（mission-agy-node）：
+  - status：检查 /tmp/mission-agy-node.log 与进程在线状态；
+  - start / stop：提示通过插件页启停或运行本机 bin/start.sh -mode node-only。
 ```
 
 ## 模式自动判定
@@ -43,7 +86,9 @@ description: >-
 1. **项目任务模式（Taskboard，优先）**：满足以下任一条件时走项目任务闭环：
    - 传入了项目任务号（如 `T-001`）；
    - 未显式传入 `--mission`，且按绑定优先级解析到了 `projectId`（`MISSION_PROJECT_ID` > `<workspace>/.mission-hub/project.json` > `~/.mission-hub/active-project.json` > 当前仓库 `git remote`）。
-2. **Mission 工作项模式**：显式指定了 `--mission <id>`，或当前未绑定项目且存在活跃 Mission 时，走 Mission 工作项闭环。
+2. **Mission 兼容模式**：显式指定了 `--mission <id>`，或当前未绑定项目且存在活跃 Mission 时，走 Mission 工作项闭环。
+3. **自动维护身份与模型**：首次调用 Mission/Taskboard 工具前，确保已通过 `mission_register_agent` 获取 `agent_id`（上报当前 `tool` 与执行 `model`）。
+4. **参数容错**：用户仅输入 `/task` 时，等价于 `/task list` 并顺带给出常用子命令提示。
 
 ## 执行状态看板（`status`）
 
@@ -58,7 +103,7 @@ description: >-
      - 项目全局进度：已完成（`passed`/`done`）、进行中（`running`）、待认领就绪（`ready`）、依赖阻塞（`blocked`）与总任务数。
    - **当前正在执行的内容**：任务编号与标题（如 `T-004 实现订单导出接口`）、当前阶段（`dev`/`test`）、执行 Agent、进度百分比（`pct`）、最新进展说明（`note`）与开始时间；若当前空闲则明确说明“当前无进行中任务”并列出下一条就绪任务。
    - **最近已完成任务**：列出最近完成的 3–5 项任务编号、标题与简短结果摘要。
-   - **阻塞与需关注项**：列出 `needsAttention`、失败原因或待人工拍板项。
+   - **阻塞与需关注项**：列出 `needsAttention`、失败原因或待人工拍板项（`decisions`）。
 
 ### 带参数：`/task status <T-xxx|task-id|mission-id>`
 - 调用 `get_task`（或 `mission_get`）展示该任务的完整 Spec、当前阶段、活跃 dispatch 的进度与最新心跳、门禁状态及前置依赖阻塞项。
@@ -91,6 +136,16 @@ description: >-
 }
 ```
 
+## 拆解创建任务（`create` / `start`）
+
+1. **项目任务模式（默认）**：
+   - 按优先级确定当前绑定的 `projectId`（未绑定时提示先用 `/project bind` 或 `/project use`）。
+   - 明确需求边界、交付物（`goal` / `nonGoals` / `acceptance` / `affectedFiles`）与子任务拆解清单，向用户展示后再调用 `create_task` 逐项写入当前项目。
+   - 如任务间存在先后依赖，调用 `set_project_deps` 一次性建立无环依赖 DAG，并用 `get_deps` 汇报首波就绪任务。
+2. **Mission 兼容模式（`--mission` / `--plan <file>` / 未绑定项目）**：
+   - 若提供 `--plan <file>`，读取该 JSON/Markdown 计划文件后直接提交 `mission_create`。
+   - 否则拆解 `scope`、`checks`、DAG `workItems` 与初始 `notes`，向用户展示后调用 `mission_create`。
+
 ## 单次执行闭环（`claim` / `run`）
 
 ### A. 项目任务模式（Taskboard）
@@ -105,7 +160,7 @@ description: >-
    - 调用 `complete_dispatch(dispatchId, agent, summary, filesChanged, branch, commit, idempotencyKey)` 提交结果（失败时调 `fail_dispatch`）；
    - 满足流转条件时调用 `advance_stage(projectId, taskId)` 推进阶段。
 
-### B. Mission 工作项模式
+### B. Mission 兼容模式
 1. 调用 `mission_list` / `mission_claim_item(mission_id, item_id, role)` 认领下一个依赖全部 `done` 的工作项。
 2. 阅读 `outcome`、验收 `checks`、`upstreamResults` 与黑板 `notes`。
 3. 执行改动并调用 `mission_report_progress` 汇报进度，必要时调用 `mission_note` 沉淀契约或发现。

@@ -1,6 +1,6 @@
 # Mission Hub Plugin (v1.5.0)
 
-将本机接入 `https://mission.tokenduct.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **与 Vali 统一的 `/mission` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
+将本机接入 `https://mission.tokenduct.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 
 ## 安装插件
 
@@ -55,10 +55,8 @@ Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
 ## 支持的斜杠命令（输入框直接输入 `/` 触发）
 
 - **`/project`**：绑定、切换项目、架构拆解分析及在项目下建任务，支持 `list` / `bind` / `use`（`switch`） / `status` / `unbind` / `analysis` / `create`
-- **`/task`**：统一任务执行与循环消费，支持 `list` / `status` / `claim`（`run`） / `loop`（循环持续处理上游任务） / `comment` / `advance`
-- **`/mission`**（与 Vali 完全对齐）：支持 `start` / `status` / `attach` / `approve` / `decide` / `resume` / `cancel` / `replay` / `triage` / `node status|start|stop`
-- `/missionstatus`：查看活跃 Mission 进度、阻塞项与待拍板决策（`/mission status` 快捷入口）
-- `/worklog`：整理并上报或查询 2 小时对齐的工时记录
+- **`/task`**：统一任务全生命周期命令（以 Taskboard 为主，兼容 Mission 调度），支持 `list` / `status` / `triage` / `create`（`start`） / `attach` / `claim`（`run`） / `loop`（循环持续处理上游任务） / `comment` / `advance` / `approve` / `decide` / `resume` / `cancel` / `replay` / `node status|start|stop`
+- **`/worklog`**：整理并上报或查询 2 小时对齐的工时记录
 
 ## 支持的执行引擎（`MISSION_EXECUTOR`）
 
@@ -73,7 +71,25 @@ Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
 
 ## 按需启用：MCP 与节点桥接
 
-安装插件只装上斜杠命令（skills）和工程规则自动加载，**不会**注册 MCP 服务，也不会让本机接活。需要时把 `node/mcp_config.json` 里的 `mission-hub` 段手动合并进客户端的 MCP 配置：`command` 填插件安装目录下 `bin/start.sh` 的绝对路径，其余按下面的示例。
+### 方式一：远程 Streamable HTTP MCP（OAuth 2.1 免填 Token，推荐）
+
+在 Antigravity（`~/.gemini/config/mcp_config.json`）或支持 MCP OAuth 2.1 的客户端中添加：
+
+```json
+{
+  "mcpServers": {
+    "mission-hub": {
+      "url": "https://mission.tokenduct.com/v1/mcp"
+    }
+  }
+}
+```
+
+保存后在客户端点击 **Authenticate**，会自动跳转浏览器登录 Mission Hub 并完成授权，无需手动复制 Token。
+
+### 方式二：本机集群节点（Node）桥接
+
+安装插件只装上斜杠命令（skills）和工程规则自动加载，**不会**注册 MCP 服务，也不会让本机接活。需要本机节点接活时，把 `node/mcp_config.json` 里的 `mission-hub` 段手动合并进客户端的 MCP 配置：`command` 填插件安装目录下 `bin/start.sh` 的绝对路径，其余按下面的示例。
 
 ## 配置示例（`mcp_config.json`）
 
