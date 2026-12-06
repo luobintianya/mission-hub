@@ -1,0 +1,11 @@
+{
+  "mission-hub-load-project": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bash ./hooks/load-project-antigravity.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}

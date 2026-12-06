@@ -14,4 +14,4 @@ description: >-
    - 活跃 Mission 列表及整体状态；
    - 工作项进度统计（`done` / `running` / `pending` / `blocked` / `failed`）；
    - 当前正在执行的项、阻塞原因及需要用户拍板的待处理决策（`decisions`）。
-3. 给出简短的下一步操作建议（例如 `/claimtask`、`mission_decide` 或 `/worklog`）。
+3. 给出简短的下一步操作建议（例如 `/task claim`、`/task loop`、`mission_decide` 或 `/worklog`）。

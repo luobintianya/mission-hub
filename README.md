@@ -2,18 +2,61 @@
 
 将本机接入 `https://mission.tokenduct.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **与 Vali 统一的 `/mission` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 
-## 工程规则自动加载
+## 安装插件
 
-每次会话启动（含 `/clear`、压缩后）时，插件按当前仓库的 git remote（或 `MISSION_PROJECT_ID`）向 Hub 查询所属项目，并把项目里配置的「工程规则」和「建议插件」注入会话。Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
+### Antigravity
 
-令牌放在 `~/.mission-hub/token` 或环境变量 `MISSION_TOKEN`（在 Hub 接入页签发）；Hub 地址默认 `https://mission.tokenduct.com`，可用 `MISSION_HUB_URL` 覆盖。可选的 `MISSION_ENGINE`（`vali` / `claude` / `zcode`）指定建议插件给出的安装命令，不设则由客户端自动识别。
+推荐使用 `agy` CLI 从 Git 仓库直接安装：
+
+```bash
+agy plugin install https://github.com/luobintianya/mission-hub
+```
+
+若本机未安装 `agy` CLI，也可直接克隆到全局插件目录（热加载，无需重启）：
+
+```bash
+git clone https://github.com/luobintianya/mission-hub.git ~/.gemini/config/plugins/mission-hub
+```
+
+### Vali / Claude Code / ZCode
+
+```bash
+# Vali
+vali plugin marketplace add luobintianya/mission-hub && vali plugin install mission-hub@mission-hub
+
+# Claude Code
+claude plugin marketplace add luobintianya/mission-hub && claude plugin install mission-hub@mission-hub
+
+# ZCode
+zcode plugins marketplace add luobintianya/mission-hub && zcode plugins install mission-hub@mission-hub
+```
+
+### 配置访问令牌
+
+在 Mission Hub 的「MCP 与外部客户端接入」页面签发令牌后，写入 `~/.mission-hub/token`（或配置环境变量 `MISSION_TOKEN`）：
+
+```bash
+mkdir -p ~/.mission-hub && echo '<YOUR_MISSION_TOKEN>' > ~/.mission-hub/token
+```
+
+## 工程规则自动加载与项目绑定
+
+每次会话启动（含 `/clear`、压缩后）时，插件按以下优先级确定所属项目，并把项目里配置的「工程规则」和「建议插件」注入会话：
+
+1. 环境变量 `MISSION_PROJECT_ID`
+2. 工作区级绑定：`<workspace>/.mission-hub/project.json`（通过 `/project bind` 写入）
+3. 全局活跃项目：`~/.mission-hub/active-project.json`（通过 `/project use` / `/project switch` 写入）
+4. 当前仓库的 `git remote` 自动匹配
+
+Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
+
+令牌放在 `~/.mission-hub/token` 或环境变量 `MISSION_TOKEN`（在 Hub 接入页签发）；Hub 地址默认 `https://mission.tokenduct.com`，可用 `MISSION_HUB_URL` 覆盖。可选的 `MISSION_ENGINE`（`antigravity` / `vali` / `claude` / `zcode`）指定建议插件给出的安装命令，不设则由客户端自动识别。
 
 ## 支持的斜杠命令（输入框直接输入 `/` 触发）
 
+- **`/project`**：绑定、切换项目、架构拆解分析及在项目下建任务，支持 `list` / `bind` / `use`（`switch`） / `status` / `unbind` / `analysis` / `create`
+- **`/task`**：统一任务执行与循环消费，支持 `list` / `status` / `claim`（`run`） / `loop`（循环持续处理上游任务） / `comment` / `advance`
 - **`/mission`**（与 Vali 完全对齐）：支持 `start` / `status` / `attach` / `approve` / `decide` / `resume` / `cancel` / `replay` / `triage` / `node status|start|stop`
-- `/createproject`：创建并拆解新项目 / Mission（`/mission start` 快捷入口）
-- `/startanalysis`：启动需求与代码库深度分析，输出技术方案并写入黑板
-- `/claimtask`：认领并执行下一个可执行工作项，实时汇报进度并提交验收
 - `/missionstatus`：查看活跃 Mission 进度、阻塞项与待拍板决策（`/mission status` 快捷入口）
 - `/worklog`：整理并上报或查询 2 小时对齐的工时记录
 

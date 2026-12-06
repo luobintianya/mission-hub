@@ -42,8 +42,8 @@ description: >-
 /mission triage <request>
   对用户需求进行复杂度分级，给出明确建议：
   - direct（直接动手改，无需建 Mission）
-  - assisted（先 /startanalysis 调研确认方案）
-  - mission（适合拆解为多阶段 DAG，建议执行 /mission start 或 /createproject）
+  - assisted（先 /project analysis 调研确认方案）
+  - mission（适合拆解为多阶段 DAG，建议执行 /mission start 或 /project create）
 
 /mission node status|start|stop
   检查或管理本机 Mission 集群节点（mission-agy-node）：
@@ -55,4 +55,4 @@ description: >-
 
 1. **自动维护身份与模型**：首次调用 Mission 工具前确保已通过 `mission_register_agent` 获取 `agent_id`（上报当前 `tool` 与执行 `model`）。
 2. **参数容错**：用户未提供子命令（仅输入 `/mission`）时，输出以上简洁用法并顺带展示当前活跃 Mission 列表（`mission_list`）。
-3. **快捷别名兼容**：`/createproject` 等价于 `/mission start`，`/missionstatus` 等价于 `/mission status`，`/claimtask` 负责认领并执行下一个可执行工作项，`/startanalysis` 负责深度需求与代码分析。
+3. **快捷别名兼容**：`/project` 负责绑定/切换项目、拆解分析及建任务，`/task` 负责查看、认领（`claim`）与循环处理任务（`loop`），`/missionstatus` 等价于 `/mission status`。

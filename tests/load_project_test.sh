@@ -100,4 +100,39 @@ out="$(cd "$WORK/repo" && MISSION_HUB_URL="http://127.0.0.1:$PORT" MISSION_TOKEN
   CLAUDE_PLUGIN_ROOT="$WORK/noexec" bash -c "$hook_command" 2>&1 || true)"
 [[ "$out" == "## stub rules" && "$(requests)" == "$((before + 1))" ]] || fail "hooks.json command must run without the executable bit: '$out'"
 
+# Global active-project.json (/project use) works even in a directory without git remotes.
+printf '{"projectId":"proj_global","name":"Global Proj"}\n' > "$WORK/home/.mission-hub/active-project.json"
+out="$(HOME="$WORK/home" MISSION_HUB_URL="http://127.0.0.1:$PORT" CLAUDE_PROJECT_DIR="$WORK" bash "$HOOK")"
+[[ "$out" == "## stub rules" ]] || fail "active-project.json: got '$out'"
+line="$(tail -n 1 "$WORK/stub.log")"
+[[ "$line" == *"projectId=proj_global"* ]] || fail "active-project.json must send projectId=proj_global: $line"
+
+# Workspace-level .mission-hub/project.json (/project bind) takes precedence over active-project.json.
+mkdir -p "$WORK/repo/.mission-hub"
+printf '{"projectId":"proj_ws","name":"Workspace Proj"}\n' > "$WORK/repo/.mission-hub/project.json"
+out="$(HOME="$WORK/home" run "http://127.0.0.1:$PORT")"
+[[ "$out" == "## stub rules" ]] || fail "workspace project.json: got '$out'"
+line="$(tail -n 1 "$WORK/stub.log")"
+[[ "$line" == *"projectId=proj_ws"* ]] || fail "workspace project.json must win over active-project.json: $line"
+
+# Explicit MISSION_PROJECT_ID still wins over workspace and global bindings.
+out="$(HOME="$WORK/home" run "http://127.0.0.1:$PORT" MISSION_PROJECT_ID=proj_env)"
+[[ "$out" == "## stub rules" ]] || fail "env override: got '$out'"
+line="$(tail -n 1 "$WORK/stub.log")"
+[[ "$line" == *"projectId=proj_env"* ]] || fail "MISSION_PROJECT_ID must win over files: $line"
+
+# Antigravity root hooks.json runs from plugin root, reads cwd from stdin JSON, and emits injectSteps JSON.
+agy_cmd="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["mission-hub-load-project"]["SessionStart"][0]["command"])' "$PLUGIN_DIR/hooks.json")"
+agy_out="$(cd "$PLUGIN_DIR" && printf '{"cwd":"%s","hookEventName":"SessionStart"}\n' "$WORK/repo" \
+  | MISSION_HUB_URL="http://127.0.0.1:$PORT" MISSION_TOKEN=tok bash -c "$agy_cmd")"
+agy_msg="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["injectSteps"][0]["systemMessage"]["systemMessage"])' "$agy_out")"
+[[ "$agy_msg" == "## stub rules" ]] || fail "antigravity hook injectSteps: got '$agy_out'"
+line="$(tail -n 1 "$WORK/stub.log")"
+[[ "$line" == *"engine=antigravity"* ]] || fail "antigravity hook must send engine=antigravity: $line"
+
+# Antigravity hook outputs empty JSON object when Hub returns silent status (404/204).
+agy_empty="$(cd "$PLUGIN_DIR" && printf '{"cwd":"%s"}\n' "$WORK/repo" \
+  | MISSION_HUB_URL="http://127.0.0.1:$PORT" MISSION_TOKEN=tok MISSION_PROJECT_ID=nomatch bash -c "$agy_cmd")"
+[[ "$agy_empty" == "{}" ]] || fail "antigravity silent response must be '{}': got '$agy_empty'"
+
 echo "ok: load-project hook"

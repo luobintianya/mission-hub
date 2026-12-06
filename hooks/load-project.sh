@@ -5,6 +5,14 @@
 # knows no project for this repository.
 set -euo pipefail
 
+# read_project_id_file 从本地项目绑定 JSON 文件（.mission-hub/project.json 或 ~/.mission-hub/active-project.json）
+# 提取 projectId 字段，纯 POSIX sed 实现以兼容 macOS/Linux 且无额外依赖。
+read_project_id_file() {
+  local f="$1"
+  [[ -r "$f" ]] || return 0
+  sed -n 's/.*"projectId"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$f" | head -n 1
+}
+
 dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
 hub="${MISSION_HUB_URL:-https://mission.tokenduct.com}"
 token="${MISSION_TOKEN:-}"
@@ -12,9 +20,22 @@ if [[ -z "$token" && -r "$HOME/.mission-hub/token" ]]; then
   token="$(tr -d '[:space:]' < "$HOME/.mission-hub/token")"
 fi
 
+# 项目解析优先级：
+# 1. 环境变量 MISSION_PROJECT_ID
+# 2. 工作区级绑定（/project bind 写入的 <dir>/.mission-hub/project.json）
+# 3. 全局切换的活跃项目（/project use 写入的 ~/.mission-hub/active-project.json）
+# 4. 当前仓库 git remote 自动匹配
+project_id="${MISSION_PROJECT_ID:-}"
+if [[ -z "$project_id" ]]; then
+  project_id="$(read_project_id_file "$dir/.mission-hub/project.json")"
+fi
+if [[ -z "$project_id" ]]; then
+  project_id="$(read_project_id_file "$HOME/.mission-hub/active-project.json")"
+fi
+
 params=()
-if [[ -n "${MISSION_PROJECT_ID:-}" ]]; then
-  params+=(--data-urlencode "projectId=$MISSION_PROJECT_ID")
+if [[ -n "$project_id" ]]; then
+  params+=(--data-urlencode "projectId=$project_id")
 else
   while IFS= read -r name; do
     params+=(--data-urlencode "repo=$(git -C "$dir" remote get-url "$name" 2>/dev/null || true)")
