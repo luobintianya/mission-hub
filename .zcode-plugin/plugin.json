@@ -1,0 +1,9 @@
+{
+  "name": "mission-hub",
+  "version": "1.5.0",
+  "description": "Connects ZCode to mission.tokenduct.com Mission Hub: loads the project's engineering rules into every session opened in the project's repository, and provides /mission commands plus optional cluster Node execution.",
+  "author": {
+    "name": "luobintianya"
+  },
+  "skills": "skills"
+}

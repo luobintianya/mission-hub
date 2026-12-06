@@ -82,4 +82,4 @@ Mission Hub aligns every worklog entry upward in **2-hour steps** (minimum `2h`:
 ## 5. Troubleshooting Authentication
 
 If any MCP tool call fails with an authentication or `401` error:
-- Tell the user to open `https://mission.tokenduct.com/connect`, issue a long-lived Mission access token, and replace `<YOUR_MISSION_TOKEN>` in `~/.gemini/config/plugins/mission-hub/mcp_config.json`.
+- Tell the user to open `https://mission.tokenduct.com/connect`, issue a long-lived Mission access token, and replace `<YOUR_MISSION_TOKEN>` in the `mission-hub` server entry of their MCP config (the template is `node/mcp_config.json` in the plugin).

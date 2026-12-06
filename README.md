@@ -1,6 +1,12 @@
-# Mission Hub Plugin (v1.4.0)
+# Mission Hub Plugin (v1.5.0)
 
-将本机接入 `https://mission.tokenduct.com`（Mission Hub），同时提供 **MCP 工具调用**、**与 Vali 统一的 `/mission` 斜杠命令** 与 **本机集群节点（Node）自动接活** 能力，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
+将本机接入 `https://mission.tokenduct.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **与 Vali 统一的 `/mission` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
+
+## 工程规则自动加载
+
+每次会话启动（含 `/clear`、压缩后）时，插件按当前仓库的 git remote（或 `MISSION_PROJECT_ID`）向 Hub 查询所属项目，并把项目里配置的「工程规则」和「建议插件」注入会话。Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
+
+令牌放在 `~/.mission-hub/token` 或环境变量 `MISSION_TOKEN`（在 Hub 接入页签发）；Hub 地址默认 `https://mission.tokenduct.com`，可用 `MISSION_HUB_URL` 覆盖。可选的 `MISSION_ENGINE`（`vali` / `claude` / `zcode`）指定建议插件给出的安装命令，不设则由客户端自动识别。
 
 ## 支持的斜杠命令（输入框直接输入 `/` 触发）
 
@@ -21,6 +27,10 @@
 | `codex` / `gpt` | 调用本机 `codex` CLI 执行 |
 | `zcode` | 调用本机 `zcode` CLI 执行 |
 | `custom` | 通过 `MISSION_EXEC_CMD` 自定义命令模板（支持 `{{model}}`、`{{title}}`，Prompt 走 stdin 与 `MISSION_TASK_PROMPT`） |
+
+## 按需启用：MCP 与节点桥接
+
+安装插件只装上斜杠命令（skills）和工程规则自动加载，**不会**注册 MCP 服务，也不会让本机接活。需要时把 `node/mcp_config.json` 里的 `mission-hub` 段手动合并进客户端的 MCP 配置：`command` 填插件安装目录下 `bin/start.sh` 的绝对路径，其余按下面的示例。
 
 ## 配置示例（`mcp_config.json`）
 
