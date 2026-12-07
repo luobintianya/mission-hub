@@ -69,11 +69,13 @@ Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
 | `zcode` | 调用本机 `zcode` CLI 执行 |
 | `custom` | 通过 `MISSION_EXEC_CMD` 自定义命令模板（支持 `{{model}}`、`{{title}}`，Prompt 走 stdin 与 `MISSION_TASK_PROMPT`） |
 
-## 按需启用：MCP 与节点桥接
+## MCP 接入与节点桥接
 
-### 方式一：远程 Streamable HTTP MCP（OAuth 2.1 免填 Token，推荐）
+### 方式一：远程 Streamable HTTP MCP（OAuth 2.1 免填 Token，插件已内置）
 
-在 Antigravity（`~/.gemini/config/mcp_config.json`）或支持 MCP OAuth 2.1 的客户端中添加：
+插件根目录已自带免 Token 的 `mcp_config.json`（指向 `https://mission.tokenduct.com/v1/mcp`）。在 Antigravity 安装插件后，**无需手动编辑任何 JSON 文件**，打开 **Customizations → Installed → MCP Servers**（或插件详情页）点击 **Authenticate**，即可自动打开浏览器登录 Mission Hub 并完成授权。
+
+如果仅单独配置 MCP 而不装插件，可在 `~/.gemini/config/mcp_config.json` 中写入：
 
 ```json
 {
@@ -85,11 +87,9 @@ Hub 不可达、令牌缺失或仓库不属于任何项目时保持静默。
 }
 ```
 
-保存后在客户端点击 **Authenticate**，会自动跳转浏览器登录 Mission Hub 并完成授权，无需手动复制 Token。
-
 ### 方式二：本机集群节点（Node）桥接
 
-安装插件只装上斜杠命令（skills）和工程规则自动加载，**不会**注册 MCP 服务，也不会让本机接活。需要本机节点接活时，把 `node/mcp_config.json` 里的 `mission-hub` 段手动合并进客户端的 MCP 配置：`command` 填插件安装目录下 `bin/start.sh` 的绝对路径，其余按下面的示例。
+如果希望本机同时作为集群节点自动接活，可用 `node/mcp_config.json` 里的 `mission-hub` 段覆盖客户端的 MCP 配置：`command` 填插件安装目录下 `bin/start.sh` 的绝对路径，其余按下面的示例。
 
 ## 配置示例（`mcp_config.json`）
 

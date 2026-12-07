@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "mission-hub": {
+      "url": "https://mission.tokenduct.com/v1/mcp"
+    }
+  }
+}
