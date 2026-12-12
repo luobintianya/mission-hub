@@ -1,13 +1,33 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mission-hub",
   "displayName": "Mission Hub",
-  "description": "Connects your local AI client (Antigravity, Claude Code, Codex/GPT, ZCode, Vali, or custom CLI) to mission.tokenduct.com Mission Hub: loads the project's engineering rules into every session opened in the project's repository, and provides /project, /task, and /worklog commands plus optional cluster Node execution.",
+  "description": "Connects your AI client to Mission Hub. Loads project engineering rules, syncs selected local folders with Project Documents, and provides /project (including fs), /task, and /worklog commands plus optional cluster Node execution.",
   "logo": "assets/logo.svg",
-  "version": "1.5.0",
+  "version": "1.6.2",
   "homepage": "https://mission.tokenduct.com",
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/codex.json",
+      "onboardingSkill": "./skills/mission/SKILL.md",
+      "interface": {
+        "displayName": "Mission Hub",
+        "shortDescription": "Manage Mission Hub projects and tasks",
+        "longDescription": "Connect to Mission Hub to load project rules, sync project documents, manage tasks, and report worklogs.",
+        "developerName": "Mission Hub",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://mission.tokenduct.com",
+        "defaultPrompt": ["登录 Mission Hub", "查看我绑定的 Mission Hub 项目"],
+        "brandColor": "#2563EB",
+        "composerIcon": "./assets/logo.svg",
+        "logo": "./assets/logo.svg"
+      }
+    }
+  },
   "suggestedPrompts": [
+    "/mission setup 连接 Mission Hub",
     "/project list 查看并切换当前绑定的项目",
-    "/task status 查看当前项目任务进度与执行状态",
-    "/task claim 认领并执行当前项目下的下一个就绪任务"
+    "/task status 查看当前项目任务进度与执行状态"
   ]
 }

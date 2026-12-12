@@ -1,13 +1,15 @@
 {
   "name": "mission-hub",
   "displayName": "Mission Hub",
-  "description": "Connects your local AI client (Antigravity, Claude Code, Codex/GPT, ZCode, Vali, or custom CLI) to mission.tokenduct.com Mission Hub: loads the project's engineering rules into every session opened in the project's repository, and provides /project, /task, and /worklog commands plus optional cluster Node execution.",
+  "description": "Connects your local AI client (Antigravity, Claude Code, Codex/GPT, ZCode, Vali, or custom CLI) to mission.tokenduct.com Mission Hub: loads the project's engineering rules into every session opened in the project's repository, and provides /project (including fs), /task, and /worklog commands plus optional cluster Node execution.",
   "logo": "assets/logo.svg",
-  "version": "1.5.0",
+  "version": "1.6.2",
   "homepage": "https://mission.tokenduct.com",
   "suggestedPrompts": [
     "/project list 查看并切换当前绑定的项目",
     "/project analysis 分析当前项目代码架构并拆解任务方案与风险点",
+    "/project fs <FS文档路径> 拆解 FS 文档生成任务并关联原文档行信息",
+    "/project fs sync <FS文档路径> 对比 FS 文档变更并增量新增或更新任务",
     "/task status 查看当前项目任务进度与执行状态",
     "/task claim 认领并执行当前项目下的下一个就绪任务",
     "/task loop 循环持续处理当前项目下的上游就绪任务",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mission Hub 工时"
+  short_description: "查询或上报 Mission Hub 工时，汇总每天的工作记录"
+  default_prompt: "用 $worklog 查询本周工时，请按日期汇总明细和总工时。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mission Hub 登录"
+  short_description: "连接 Mission Hub、查看登录状态或退出"
+  default_prompt: "用 $mission 执行 setup，检查登录状态，必要时打开浏览器授权。"
