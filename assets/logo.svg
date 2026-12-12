@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
   <defs>
-    <linearGradient id="mh-grad" x1="28" y1="228" x2="228" y2="28" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5" />
-      <stop offset="55%" stop-color="#2563EB" />
-      <stop offset="100%" stop-color="#06B6D4" />
-    </linearGradient>
-    <linearGradient id="mh-accent" x1="64" y1="64" x2="196" y2="196" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#818CF8" />
-      <stop offset="100%" stop-color="#22D3EE" />
+    <linearGradient id="mh-grad" x1="26" y1="26" x2="230" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5352F5" />
+      <stop offset="52%" stop-color="#7E57FF" />
+      <stop offset="100%" stop-color="#A838FA" />
     </linearGradient>
   </defs>
 
@@ -15,20 +11,20 @@
   <rect x="26" y="26" width="204" height="204" rx="48" fill="url(#mh-grad)" />
 
   <!-- Subtle inner rim for crisp definition on both light and dark themes -->
-  <rect x="30" y="30" width="196" height="196" rx="44" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2" />
+  <rect x="30" y="30" width="196" height="196" rx="44" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2.5" />
 
-  <!-- DAG connection edges -->
-  <path d="M76 172 L128 84 L180 172" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92" />
-  <path d="M98 148 L158 148" stroke="#A5F3FC" stroke-width="12" stroke-linecap="round" />
+  <!-- Equilateral triangle connecting the three agent nodes -->
+  <polygon points="128,81 74,174 182,174" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round" />
 
-  <!-- Top launch chevron / apex node -->
-  <circle cx="128" cy="84" r="22" fill="#FFFFFF" />
-  <circle cx="128" cy="84" r="10" fill="url(#mh-grad)" />
+  <!-- Top node (warm coral-orange) -->
+  <circle cx="128" cy="81" r="21" fill="#FFFFFF" />
+  <circle cx="128" cy="81" r="10.5" fill="#FB8C32" />
 
-  <!-- Bottom-left & bottom-right work-item nodes -->
-  <circle cx="76" cy="172" r="18" fill="#FFFFFF" />
-  <circle cx="76" cy="172" r="7" fill="url(#mh-accent)" />
+  <!-- Bottom-left node (emerald-mint) -->
+  <circle cx="74" cy="174" r="21" fill="#FFFFFF" />
+  <circle cx="74" cy="174" r="10.5" fill="#22C58B" />
 
-  <circle cx="180" cy="172" r="18" fill="#FFFFFF" />
-  <circle cx="180" cy="172" r="7" fill="url(#mh-accent)" />
+  <!-- Bottom-right node (sky-blue) -->
+  <circle cx="182" cy="174" r="21" fill="#FFFFFF" />
+  <circle cx="182" cy="174" r="10.5" fill="#29B6F6" />
 </svg>

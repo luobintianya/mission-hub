@@ -2,9 +2,9 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mission-hub",
   "displayName": "Mission Hub",
-  "description": "Connects your AI client to Mission Hub. Loads project engineering rules, syncs selected local folders with Project Documents, and provides /project (including fs), /task, and /worklog commands plus optional cluster Node execution.",
+  "description": "Connect your AI coding client to Mission Hub for multi-agent project orchestration. Automatically injects project engineering rules, syncs local folders with Project Documents, enables /project, /task, and /worklog commands, and supports optional cluster Node execution.",
   "logo": "assets/logo.svg",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "homepage": "https://mission.tokenduct.com",
   "extensions": {
     "com.openai": {
@@ -12,14 +12,14 @@
       "onboardingSkill": "./skills/mission/SKILL.md",
       "interface": {
         "displayName": "Mission Hub",
-        "shortDescription": "Manage Mission Hub projects and tasks",
-        "longDescription": "Connect to Mission Hub to load project rules, sync project documents, manage tasks, and report worklogs.",
+        "shortDescription": "Orchestrate multi-agent projects, tasks, and docs",
+        "longDescription": "Connect Codex to Mission Hub to auto-load project engineering rules, sync local folders with Project Documents, manage DAG tasks and missions across AI agents, and report worklogs via MCP.",
         "developerName": "Mission Hub",
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://mission.tokenduct.com",
         "defaultPrompt": ["登录 Mission Hub", "查看我绑定的 Mission Hub 项目"],
-        "brandColor": "#2563EB",
+        "brandColor": "#7C3AED",
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
       }
